@@ -1,0 +1,45 @@
+/* Universal classic button treatment: every clickable button reads as an action. */
+button,
+button[class] {
+  background: #111 !important;
+  color: #fff !important;
+  border: 2px solid #111 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  font-weight: 900 !important;
+}
+
+button:not(:disabled):hover,
+button[class]:not(:disabled):hover {
+  background: #333 !important;
+  color: #fff !important;
+  border-color: #333 !important;
+}
+
+button:not(:disabled):active,
+button[class]:not(:disabled):active {
+  background: #000 !important;
+  color: #fff !important;
+  transform: translateY(1px);
+}
+
+button:focus-visible {
+  outline: 3px solid #e8ff38 !important;
+  outline-offset: 2px;
+}
+
+button:disabled,
+button[class]:disabled {
+  background: #777 !important;
+  color: #eee !important;
+  border-color: #777 !important;
+  opacity: .55 !important;
+  cursor: not-allowed !important;
+}
+
+button small,
+button span,
+button b,
+button em {
+  color: inherit !important;
+}

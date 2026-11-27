@@ -1,0 +1,111 @@
+{
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    }
+  },
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "12": {
+    "class_type": "MiniMaxH3Director",
+    "inputs": {
+      "task_type": "r2v — 参考主体生视频(Reference to Video)",
+      "global_prompt": "",
+      "bd_grp_sample": "采样设置",
+      "cfg": 1,
+      "seed": 42,
+      "frame_rate": 24,
+      "width": 512,
+      "height": 288,
+      "ref_max_size": 512,
+      "total_frames": 112,
+      "timeline_data": "{\"version\": 5, \"editMode\": \"segment\", \"totalFrames\": 112, \"frameRate\": 24, \"global\": {\"taskType\": \"r2v — 参考主体生视频(Reference to Video)\", \"prompt\": \"\", \"refs\": [], \"referenceVideo\": {}, \"continuousReference\": false, \"genImage\": {\"imageFile\": \"\"}, \"sourceWidth\": 512, \"sourceHeight\": 288, \"refAudios\": []}, \"output\": {\"mode\": \"fixed\", \"aspectRatio\": \"16:9 (宽屏)\", \"megapixels\": 0.147456, \"multiple\": 32, \"longEdge\": 512, \"width\": 512, \"height\": 288, \"maxExportFrames\": 0, \"exportMode\": \"all\", \"audioMode\": \"generate\", \"continuityEnabled\": false, \"continuityOverlapFrames\": 9}, \"runSelectEnabled\": true, \"runSelection\": [0, 1], \"segments\": [{\"id\": \"mse3lbnz61yvx\", \"start\": 0, \"length\": 56, \"frameCount\": 56, \"durationSec\": 2.3333333333333335, \"prompt\": \"The adult man in <Picture 1> stands on the left and the adult woman in <Picture 2> stands on the right, side by side in a plain gray studio. Preserve both distinct faces, hairstyles and clothing from their respective references. Full-body wide shot, fixed camera, realistic natural movement. The woman gently raises her right hand and waves once while the man remains standing still. Quiet room ambience, no speech.\", \"negativePrompt\": \"\", \"taskType\": \"\", \"refs\": [{\"index\": 0, \"imageFile\": \"director_r2v_test_20261014_ref1.png\", \"imageB64\": \"\"}, {\"index\": 1, \"imageFile\": \"director_r2v_test_20261014_ref2.png\", \"imageB64\": \"\"}], \"refAudios\": [], \"refVideos\": [], \"genImage\": {\"imageFile\": \"\"}}, {\"id\": \"mse4uohae0kvc\", \"start\": 56, \"length\": 56, \"frameCount\": 56, \"durationSec\": 2.3333333333333335, \"prompt\": \"The adult man in <Picture 1> stands on the left and the adult woman in <Picture 2> stands on the right, side by side in a plain gray studio. Preserve both distinct faces, hairstyles and clothing from their respective references. Full-body wide shot, fixed camera, realistic natural movement. Both people slowly turn their heads toward each other, then smile gently. Their feet remain still. Quiet room ambience, no speech.\", \"negativePrompt\": \"\", \"taskType\": \"\", \"refs\": [{\"index\": 0, \"imageFile\": \"director_r2v_test_20261014_ref1.png\", \"imageB64\": \"\"}, {\"index\": 1, \"imageFile\": \"director_r2v_test_20261014_ref2.png\", \"imageB64\": \"\"}], \"refAudios\": [], \"refVideos\": [], \"genImage\": {\"imageFile\": \"\"}}], \"timelineMode\": \"prompt_batch\", \"width\": 512, \"height\": 288, \"refMaxSize\": 512, \"gen\": {\"defaultFrameCount\": 56}, \"durationSec\": 20}",
+      "bd_grp_advanced": "高级采样",
+      "steps": 20,
+      "sampler": "res_multistep",
+      "scheduler": "simple",
+      "shift_video": 12,
+      "shift_audio": 3,
+      "bd_grp_perf": "性能",
+      "clear_vram_between_segments": true,
+      "export_source_images": false,
+      "audio_vae": [
+        "4",
+        0
+      ],
+      "model": [
+        "1",
+        0
+      ],
+      "video_vae": [
+        "3",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ]
+    }
+  },
+  "6": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "bit_depth": 8,
+      "color_space": "sRGB",
+      "codec": "none",
+      "images": [
+        "12",
+        0
+      ],
+      "audio": [
+        "12",
+        1
+      ],
+      "fps": [
+        "12",
+        2
+      ]
+    }
+  },
+  "7": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "filename_prefix": "director_r2v_test_20261014/base_two_segments",
+      "format": "auto",
+      "codec": "auto",
+      "video": [
+        "6",
+        0
+      ]
+    }
+  },
+  "8": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "12",
+        5
+      ]
+    }
+  }
+}

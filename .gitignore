@@ -16,3 +16,13 @@ work/
 # Local diagnostics and previews
 *.log
 preview-*.jpg
+
+# Local credentials and machine-specific data
+.env
+client_secret*.json
+credentials*.json
+token*.json
+node_modules/
+.next/
+*.tsbuildinfo
+character-registry/

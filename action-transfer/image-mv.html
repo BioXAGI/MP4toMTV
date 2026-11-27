@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图片 MV · Video Studio</title><link rel="stylesheet" href="/frame-tools.css"><style>
+select,input,textarea{max-width:100%;box-sizing:border-box}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row label{flex:1;min-width:170px}small{display:block;color:#a8b4c4}button{margin:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere}video{width:100%;max-width:960px;background:#000}
+#error{color:#ffb8b8}.ok{color:#a9dfbf}.warn{color:#ffd28a}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:10px}
+.card{border:1px solid #394353;border-radius:10px;padding:8px;background:#151c24;position:relative}.card.off{opacity:.38}.card.drag{outline:2px dashed #a9dfbf}
+.card img{width:100%;height:120px;object-fit:contain;background:#0d1117;border-radius:6px;cursor:grab}.card .num{position:absolute;top:12px;left:12px;background:#294038;color:#c9f4dc;border-radius:12px;padding:1px 9px;font-weight:700}
+.card .name{font-size:12px;color:#c0ced6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:4px 0}.card select,.card input[type=number]{width:100%;font-size:12px}.card .mv{display:flex;gap:4px}.card .mv button{flex:1;margin:2px 0;padding:3px}
+.clipbox{border-top:1px solid #394353;margin-top:6px;padding-top:6px;display:grid;gap:4px}.clipbox textarea{width:100%;min-height:90px;font-size:12px}.clipbox video{width:100%;max-height:120px;background:#000}.clipstate{font-size:12px;color:#ffd28a}.clipnote{margin:8px 0;border:1px solid #394353;border-radius:8px;padding:8px}#timeline{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:10px 0;border:1px solid #394353}#timeline div{border-right:1px solid #0d1117;background-size:cover;background-position:center;font-size:11px;color:#fff;text-shadow:0 0 3px #000;padding:2px;overflow:hidden}
+progress{width:100%;max-width:960px;height:16px}
+</style></head><body><!--STUDIO_NAV--><main><header><p>MP4MTV / LOCAL COMPOSITION</p><h1>图片 MV</h1><p>已有图片 → 选择歌曲 → 排序／特效 → 导出高清 MV。默认全程本地 FFmpeg 合成，不调用生成模型；只有你把某张图设为“武术动态”时，才会用 ComfyUI GPU 生成该图的动作片段。</p></header>
+<section><h2>1 · 歌曲</h2><p>同一个 <code>input/歌名/</code> 文件夹里需要同时有图片、音频和 SRT 字幕。缺任何一项都不能导出。原文件只读，不会修改。</p>
+<div class="row"><label>歌曲文件夹<select id="folder"><option value="">选择歌曲文件夹</option></select></label><label><input type="checkbox" id="readyOnly" checked> 只显示三项齐全的文件夹</label><button id="loadSong" type="button">读取文件夹</button></div>
+<p id="songState" role="status"></p>
+<div class="row"><label>歌曲音频<select id="audio"></select></label><label>SRT 字幕<select id="srt"></select></label></div><audio id="songPreview" controls style="width:100%;max-width:960px"></audio></section>
+<section><h2>2 · 图片排序与特效</h2><p>拖动缩略图或用 ◀ ▶ 排序；取消勾选即不使用。每张图可设特效与时长权重（2 = 比其他图多停留一倍）。</p>
+<div class="row"><button id="all" type="button">全选</button><button id="none" type="button">全不选</button><button id="byName" type="button">按文件名排序</button><button id="reverse" type="button">倒序</button>
+<label>全部特效设为<select id="bulkEffect"></select></label><button id="applyEffect" type="button">应用到已选图片</button><button id="applyNine" type="button" style="background:#287f62">一键九镜运镜</button></div>
+<small>九镜运镜＝项目已批准的九种运镜：推近视线、拉远交代环境、推向细节、横穿拉远、横移跟拍、垂直移向象征细节、亲密推近、对角拉远、收尾释放。按图片顺序循环；每镜先停 0.4 秒，平滑缓动后稳定收住，不来回晃动。也可在单张图上指定第几镜。</small>
+<details class="clipnote" open><summary>可选：武术动态镜头（AI 生成）</summary><p>在图片卡片上把“画面类型”改为“武术动态”，即可用 Studio 的 Martial Arts（FL2VA）从这张图生成约 5 秒的动作视频，替代该图的静态运镜；该图在 MV 中的时长自动缩短为片段长度，其余图片分摊剩余时间。生成在 ComfyUI GPU 上进行，一次一个；同样的图片与设置再次生成会直接复用已完成的片段。导出前请逐个观看片段。导出本身仍为本地 FFmpeg 合成。</p>
+<label><input type="checkbox" id="upscaleClips" checked> SeedVR2 修复放大（推荐：每个片段生成后再修复放大到 1920 宽，脸部和细节更清晰；每个约 10–15 分钟，已修复的直接复用）</label>
+<button id="clipAll" type="button" style="background:#287f62;font-size:16px;padding:10px 18px">一键逐个生成动态镜头</button><button id="upscaleAll" type="button" style="background:#2f5f8a;font-size:16px;padding:10px 18px">一键修复放大</button><button id="clipStop" type="button" hidden>停止（当前片段完成后）</button> <span id="clipAllStatus" class="ok"></span><small>一键：为所有设为“武术动态”的图片逐个自动生成（若都没设，则询问是否把全部已选图片设为武术动态）。在 Studio 后台排队运行，关闭或刷新页面不影响；已完成的片段直接复用。若全部图片都是动态，每张先用该图静态运镜（九镜），再接播放动态片段，补足歌曲时长。</small></details>
+<p id="imgCount"></p><div id="grid"></div></section>
+<section><h2>3 · 成片设置</h2><div class="row">
+<label>画幅<select id="size"><option value="1920x1080">1920 × 1080 · Full HD 横屏</option><option value="1280x720">1280 × 720 · HD 横屏</option><option value="1080x1920">1080 × 1920 · 竖屏</option><option value="640x360">640 × 360 · 快速草稿</option></select></label>
+<label>帧率<select id="fps"><option>30</option><option>25</option><option>24</option></select></label>
+<label>图片适配<select id="fit"><option value="blur">完整显示＋模糊背景</option><option value="cover">填满画面（居中裁切）</option><option value="contain">完整显示＋黑边</option></select></label>
+<label>转场<select id="transition"></select></label><label>转场时长（秒）<input id="tsec" type="number" min="0" max="3" step="0.1" value="0.8"></label></div>
+<div class="row"><label>切图时机<select id="timing"><option value="lyrics">按时长权重分配，并对齐到最近的歌词起点</option><option value="even">只按时长权重平均分配</option></select></label>
+<label>字幕字号（720p 基准）<input id="font" type="number" min="24" max="96" value="56"></label>
+<label><input type="checkbox" id="burn" checked> 烧录 SRT 歌词字幕</label><label><input type="checkbox" id="fade" checked> 片头淡入／片尾淡出</label></div>
+<fieldset><legend>特效</legend><div class="row">
+<label>音乐律动特效（随歌曲跳动，位于歌词上方）<select id="visualizer"><option value="none">无</option><option value="neon-particles">霓虹粒子 neon-particles（方块频谱＋上升光点）</option><option value="neon-blocks">霓虹方块 neon-blocks</option><option value="dots">圆点频谱 dots</option><option value="mirror-bars">镜面条形 mirror-bars</option></select></label></div>
+<div class="row"><label><input type="checkbox" class="overlay" value="sparkles"> 星光粒子（全屏缓慢上升的光点）</label><label><input type="checkbox" class="overlay" value="vignette"> 暗角</label><label><input type="checkbox" class="overlay" value="grain"> 胶片颗粒</label></div>
+<small>律动特效沿用 lyric_sync 的四种均衡器设计；颜色自动取自所选图片。不提供雾化特效（项目已因降低画面对比度而移除）。建议先用 640×360 快速草稿试看。</small></fieldset>
+<button id="preview" type="button">预览时间轴（不渲染）</button><div id="timeline"></div><pre id="plan"></pre></section>
+<section><h2>4 · 导出</h2><button id="start" type="button" style="background:#287f62;font-size:18px;padding:14px 22px">导出高清 MV</button><button id="cancel" type="button">取消导出</button>
+<p id="status" role="status"></p><progress id="bar" max="1" value="0" hidden></progress><pre id="error" role="alert"></pre>
+<video id="result" controls hidden></video><p><a id="download" hidden>下载 MV</a></p><p id="outPath"></p>
+<label>导出历史<select id="history"><option value="">—</option></select></label><button id="refresh" type="button">刷新</button>
+<small>成品保存在 <code>finished/歌名/image-mv-编号/master.mp4</code>，附 captions.ass 与 production.json。技术检查仅确认画幅与时长；画面与歌词请观看后确认。</small></section>
+</main><script src="/image-mv.js"></script></body></html>

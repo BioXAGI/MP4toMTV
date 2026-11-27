@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>国风乐曲 · Video Studio</title><link rel="stylesheet" href="/frame-tools.css"><style>
+select,input{max-width:100%;box-sizing:border-box}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row label{flex:1;min-width:170px}small{display:block;color:#a8b4c4}button{margin:5px}video,audio{width:100%;max-width:960px}video{background:#000}
+#error{color:#ffb8b8}.ok{color:#a9dfbf}.warn{color:#ffd28a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:10px}
+.pick{border:1px solid #394353;border-radius:10px;padding:6px;background:#151c24;cursor:pointer;text-align:left}.pick img{width:100%;height:110px;object-fit:cover;border-radius:6px;background:#0d1117}
+.pick[aria-pressed="true"]{outline:2px solid #6cc28a}.pick .name{font-size:12px;color:#c0ced6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.pick .num{position:absolute;margin:6px;background:#294038;color:#c9f4dc;border-radius:12px;padding:1px 8px;font-weight:700;font-size:12px}
+#brDirs{max-height:320px;overflow:auto}#brDirs .pick{padding:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clips{border:1px solid #394353;border-radius:8px;margin:8px 0 0;padding:4px 6px}.clips legend{font-size:12px;color:#a8b4c4}.clipopt{display:block;font-size:13px;margin-top:8px;cursor:pointer}.clips video{width:100%;border-radius:6px;border:2px solid transparent}.clips video.chosen{border-color:#6cc28a}
+.placer{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}#stage{position:relative;flex:1 1 420px;max-width:640px;aspect-ratio:16/9;background:#0d1117;overflow:hidden;border-radius:8px;border:1px solid #394353}
+#stage:focus{outline:2px solid #6cc28a}#stageBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#stagePerf{position:absolute;cursor:grab;touch-action:none;user-select:none;transform-origin:50% 50%}#stagePerf.drag{cursor:grabbing}
+.ctrl{flex:0 1 240px}.pad{display:grid;grid-template-columns:repeat(3,44px);gap:2px}.pad button{margin:0;height:36px;font-size:18px}
+#timeline{font-size:13px;max-height:220px;overflow:auto}
+</style></head><body><!--STUDIO_NAV--><main>
+<header><div><div class="eyebrow">MP4MTV / LOCAL STUDIO</div><h1>国风乐曲</h1><p>演奏者循环动画 ＋ 变换背景 ＋ 歌曲 → 高清成片。可选图片、视频，或用本地图生视频模型生成背景；成片在本地合成。</p></div></header>
+
+<section class="card"><h2>1 · 歌曲</h2>
+<div class="row"><label>歌曲文件夹<select id="folder"></select></label><label>音频<select id="audio"></select></label><label>歌词 SRT<select id="srt"></select><small>纯音乐可选“无歌词”。</small></label></div>
+<audio id="player" controls preload="none"></audio><p id="songInfo"></p></section>
+
+<section class="card"><h2>2 · 演奏者（循环动画）</h2><p>来自 character-library/character-movies/generated，带透明通道的演奏视频；导出时自动裁到人物实际范围。全身演奏者适合放在一侧（约 70–90%）；近景演奏者本身铺满画面，请选“居中”＋100%。</p>
+<div id="performers" class="grid"></div>
+<div class="row"><label>位置<select id="position"><option value="right">右侧</option><option value="center">居中</option><option value="left">左侧</option><option value="custom">自定义（拖动／方向键）</option></select></label>
+<label>人物高度（占画面）<input id="scale" type="range" min="30" max="100" value="85"><small id="scaleLabel">85 %</small></label>
+<label>循环方式<select id="loop"><option value="pingpong">往返循环（正放＋倒放，无跳帧，推荐）</option><option value="repeat">重复播放</option></select></label></div>
+<div class="placer"><div id="stage" tabindex="0" aria-label="演奏者位置：拖动人物，或用方向键移动"><img id="stageBg" alt=""><img id="stagePerf" alt="演奏者" draggable="false"></div>
+<div class="ctrl"><div class="pad"><span></span><button id="nudgeUp" type="button" title="上移">↑</button><span></span><button id="nudgeLeft" type="button" title="左移">←</button><button id="placeCenter" type="button" title="居中">◎</button><button id="nudgeRight" type="button" title="右移">→</button><span></span><button id="nudgeDown" type="button" title="下移">↓</button><span></span></div>
+<label>旋转 <b id="rotLabel">0°</b><input id="rotation" type="range" min="-180" max="180" step="1" value="0"></label>
+<p><button id="rotLeft" type="button">⟲ −5°</button><button id="rotRight" type="button">⟳ +5°</button><button id="placeReset" type="button">重置位置与旋转</button></p>
+<label><input type="checkbox" id="feather" checked> 人物底边渐隐<small>人物在原视频中被画面底边截断时，抬高或旋转后会露出一条直边；渐隐让它融入背景。</small></label>
+<small>在画面中直接拖动人物；点画面后可用方向键微调（Shift ＝ 大步）。人物可部分移出画面。预览背景为第 3 步选中的第一个背景。</small></div></div></section>
+
+<section class="card"><h2>3 · 变换背景</h2><p>选择存放背景图片／视频的文件夹（可与歌曲不同，文件夹里不需要音频）；该文件夹根目录的图片和视频会显示在下方。点选以安排顺序；图片可运镜或使用本地模型生成视频，视频与图片一样按分配的时段显示：短视频自动循环、长视频自动截取。视频原声不进入成片。</p>
+<div class="row"><label>素材库文件夹<select id="bgFolder"></select><small>默认使用第 1 步的歌曲文件夹。</small></label>
+<label>或电脑上任意文件夹<span><button id="bgPick" type="button">📂 选择文件夹…</button><button id="bgBrowse" type="button">在页面中浏览…</button><button id="bgClear" type="button" hidden>改回素材库</button></span><small id="bgPathLabel">点“选择文件夹…”会弹出 Windows 文件夹窗口。</small></label></div>
+<div id="browser" class="card" hidden><p><button id="brUp" type="button">⬆ 上一级</button><button id="brPick" type="button">✔ 使用此文件夹</button><button id="brClose" type="button">关闭</button> <b id="brPath"></b> <small id="brInfo"></small></p><div id="brDirs" class="grid"></div></div>
+<div class="row"><label>运镜<select id="effect"></select></label><label>转场<select id="transition"></select></label><label>转场时长（秒）<input id="tsec" type="number" min="0" max="3" step="0.1" value="1.2"></label>
+<label>切换时机<select id="timing"><option value="even">平均分配</option><option value="lyrics">对齐到最近的歌词起点（需歌词）</option></select></label><label>背景适配<select id="fit"><option value="cover">填满画面（居中裁切）</option><option value="blur">完整显示＋模糊背景</option><option value="contain">完整显示＋黑边</option></select></label></div>
+<p><button id="selectAll">全选</button><button id="selectNone">清空</button> <span id="bgCount"></span></p>
+<div id="backgrounds" class="grid"></div></section>
+
+<section class="card"><h2>4 · 成片设置与导出</h2>
+<div class="row"><label>画幅<select id="size"><option value="1920x1080">1920 × 1080 · Full HD</option><option value="1280x720">1280 × 720 · HD</option><option value="640x360">640 × 360 · 快速草稿</option></select></label>
+<label>帧率<select id="fps"><option>24</option><option>25</option><option>30</option></select></label>
+<label>音乐律动特效<select id="visualizer"><option value="none">无</option><option value="neon-particles">霓虹粒子 neon-particles</option><option value="neon-blocks">霓虹方块 neon-blocks</option><option value="dots">圆点频谱 dots</option><option value="mirror-bars">镜面条形 mirror-bars</option></select></label>
+<label>字幕字号（720p 基准）<input id="font" type="number" min="24" max="96" value="56"></label></div>
+<p><label><input type="checkbox" id="sparkles"> 星光粒子</label> <label><input type="checkbox" id="vignette"> 暗角</label> <label><input type="checkbox" id="grain"> 胶片颗粒</label>
+<label><input type="checkbox" id="burn" checked> 烧录歌词</label> <label><input type="checkbox" id="fade" checked> 片头淡入／片尾淡出</label></p>
+<p><button id="preview">预览时间轴（不渲染）</button><button id="start">导出 MV</button><button id="cancel" hidden>取消导出</button></p>
+<pre id="timeline"></pre><p id="status" role="status"></p><progress id="progress" hidden></progress><p id="error" role="alert"></p>
+<video id="result" controls playsinline hidden></video><a id="download" hidden download>下载 MV</a>
+<label>导出历史<select id="history"></select></label><button id="refresh">刷新</button>
+<p><small>成品保存在 finished/歌名/chinese-music-编号/master.mp4，附 production.json。建议先用 640×360 快速草稿试看。</small></p></section>
+<footer>Local only. 原始演奏视频、背景图片与背景视频不会被修改。</footer>
+</main><script src="/chinese-music.js"></script></body></html>

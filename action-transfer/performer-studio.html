@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>演奏者动画 · Video Studio</title><link rel="stylesheet" href="/frame-tools.css"><style>
+select,input,textarea{max-width:100%;box-sizing:border-box}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row label{flex:1;min-width:170px}small{display:block;color:#a8b4c4}button{margin:5px}
+#error{color:#ffb8b8}.ok{color:#a9dfbf}.warn{color:#ffd28a}textarea{width:100%}
+.checker{background-color:#2a2f38;background-image:linear-gradient(45deg,#3a404b 25%,transparent 25%),linear-gradient(-45deg,#3a404b 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#3a404b 75%),linear-gradient(-45deg,transparent 75%,#3a404b 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+#drop{border:2px dashed #394353;border-radius:10px;padding:14px;text-align:center;cursor:pointer;min-height:200px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}#drop.over{border-color:#6cc28a}
+#drop img{max-height:320px;max-width:100%;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px}
+.thumbs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));max-height:260px;overflow:auto}.thumbs button{margin:0;padding:3px;border:1px solid #394353;border-radius:8px;background:#151c24;cursor:pointer}.thumbs button[aria-pressed="true"]{outline:2px solid #6cc28a}.thumbs img{width:100%;height:76px;object-fit:cover;border-radius:5px;display:block}
+.placer{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}#scStage{position:relative;flex:1 1 480px;max-width:760px;aspect-ratio:1280/736;background:#0d1117;overflow:hidden;border-radius:8px;border:1px solid #394353}#scStage:focus{outline:2px solid #6cc28a}
+#scNoFig{position:absolute;inset:auto 0 0 0;padding:10px;background:#000a;color:#ffd28a;text-align:center}.harm{border:1px solid #394353;border-radius:10px;padding:6px;background:#151c24}.harm img{width:100%;border-radius:6px;display:block}.harm[aria-pressed="true"]{outline:2px solid #6cc28a}.harm label{display:block;margin-top:4px;font-size:13px;cursor:pointer}#scBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#scFig{position:absolute;cursor:grab;touch-action:none;user-select:none}.ctrl{flex:0 1 260px}
+#queue .qi{display:flex;gap:10px;align-items:center;border-bottom:1px solid #263040;padding:4px 0;font-size:13px}#queue .qi span{flex:1}
+.job{border:1px solid #394353;border-radius:10px;padding:8px;background:#151c24}.job video,.job img{width:100%;border-radius:6px;display:block}.job h3{margin:4px 0;font-size:15px}
+</style></head><body><!--STUDIO_NAV--><main>
+<header><div><div class="eyebrow">MP4MTV / LOCAL STUDIO</div><h1>演奏者动画</h1><p>人物图 → 本地图生视频（MiniMax H3）→ 自动抠像 → 透明背景的 5 秒演奏循环。生成后自动加入演奏者库，可在“国风乐曲”第 2 步选用，也可作为其他成片的前景。</p></div></header>
+
+<section class="card"><h2>1 · 人物图</h2><p>请使用<b>透明背景</b>（PNG / WebP 带 Alpha）的人物图。系统会自动选一个与服装颜色差别最大的纯色底（品红／蓝／绿）放在人物后面，让模型保持纯色背景，再抠掉。</p>
+<label id="drop" class="checker" tabindex="0"><span id="dropText">点击或拖入图片</span><img id="preview" alt="" hidden><input id="file" type="file" accept="image/png,image/webp,image/jpeg" hidden></label>
+<p id="imageInfo"></p></section>
+
+<section class="card"><h2>2 · 演奏与提示词</h2>
+<div class="row"><label>乐器<select id="instrument"></select></label><label>名称<input id="name" placeholder="例如：青衣二胡"></label></div>
+<label>通用提示词（可编辑）<textarea id="prompt" rows="8"></textarea></label><p><button id="promptReset" type="button">恢复默认提示词（写实真人）</button></p>
+<label>乐器动作（随乐器自动填写，可编辑）<textarea id="line" rows="2"></textarea></label>
+<small>纯色背景要求会自动加在最后，无需填写。生成约 5.2 秒（124 帧，1280×736）；“国风乐曲”会用往返循环让它无缝播放。</small>
+<div class="row"><label>画质<select id="quality"><option value="512x288">草稿 512×288（快，先试提示词）</option><option value="1280x736">高清 1280×736（约 18 分钟／个）</option></select></label><label>种子数（排队依次生成）<select id="seeds"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label></div><p><button id="start">加入队列生成</button><button id="again" hidden>同一张图再生成一个（新随机种子）</button></p><small>草稿与高清是不同分辨率的独立生成，同一种子也不会得到完全相同的动作；草稿用来比较提示词和大致效果，满意后再出高清。</small>
+<p id="status" role="status"></p><p id="error" role="alert"></p></section>
+
+<section class="card"><h2>生成队列</h2><p>所有种子按顺序在本地 GPU 上依次生成；关掉页面也会继续。</p><div id="queue"></div></section>
+<section class="card"><h2>3 · 生成结果</h2><p>结果显示在棋盘格上，可检查抠像是否干净。会检查人物在片段中的大小变化（推拉镜头）、位移和是否出画；超出范围会提示换种子重新生成。</p>
+<p><button id="refresh">刷新</button> <a href="/chinese-music">去“国风乐曲”使用 →</a></p>
+<div id="jobs" class="grid"></div></section>
+<section class="card"><h2>4 · 合成到场景（整体和谐动画）</h2><p>把第 1 步的人物放进一张背景图，再让本地视频模型把<b>人物和场景一起</b>动起来：光线、色调、阴影和微动作由模型统一，比透明演奏者叠加更自然。合成图会另存为背景文件夹里的新图片（“合成-…png”，原背景不变），生成的视频自动出现在“国风乐曲”第 3 步该图片的“导出使用”里。</p>
+<div class="row"><label>背景文件夹<select id="scFolder"></select><small>上传的背景图会保存到这个文件夹。</small></label>
+<span><button id="scUpload" type="button">＋ 上传背景图…</button><input id="scFile" type="file" accept="image/png,image/webp,image/jpeg" hidden></span></div>
+<small>也可以把图片直接拖到下面的缩略图区或画面上。</small>
+<div id="scImages" class="grid thumbs"></div>
+<div class="placer"><div id="scStage" tabindex="0" aria-label="拖动人物到场景中的位置"><img id="scBg" alt=""><img id="scFig" alt="人物" draggable="false"><div id="scNoFig" hidden>还没有人物图：请先在第 1 步上传透明背景的人物图。</div></div>
+<div class="ctrl"><label>人物高度（占画面） <b id="scHLabel">85%</b><input id="scHeight" type="range" min="20" max="130" value="85"></label>
+<label><input type="checkbox" id="scFlip"> 水平翻转人物</label>
+<label>色调匹配 <b id="scHarmLabel">15%</b><input id="scHarm" type="range" min="0" max="100" value="15"><small>只轻微压暗人物；要做“融合重绘”时保持低值（0–20%），让人物保持明亮，由 Qwen 重新打光。值太高会发灰。</small></label>
+<label><input type="checkbox" id="scShadow" checked> 脚下接触阴影</label>
+<small>拖动人物定位；点画面后方向键微调（Shift 大步）。</small></div></div>
+<label>① 场景动态（按这张背景写，每张背景单独记住）<textarea id="scScene" rows="9"></textarea><small id="scSceneSrc"></small><small class="warn">注意：不要描述被人物挡住的物体（例如人物站在石桌前，就删掉“石桌与石凳”）。否则模型会把人物去掉、或在旁边另画出这些物体。生成时会自动在最前面加一句“演奏者始终在原位”。</small></label><label>② 人物（演奏者，默认按第 2 步的乐器填写）<textarea id="scPrompt" rows="4"></textarea></label><small>生成时按“场景动态 → 人物”的顺序合并。场景写得越具体（前景／中景／远景各自怎么动），背景动态越足。</small>
+<div class="row"><label>画质<select id="scQuality"><option value="512x288">草稿 512×288（快，先试提示词）</option><option value="1280x736">高清 1280×736（约 18 分钟／个）</option></select></label><label>种子数（排队依次生成）<select id="scSeeds"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label></div><p><button id="scReset" type="button">恢复默认提示词</button><button id="scCompose" type="button">① 合成并保存</button><button id="scHarmBtn" type="button">①b 融合重绘（本地 Qwen）</button><button id="scGen" type="button">② 加入队列生成和谐动画</button></p>
+<small>“②” 会自动先保存当前位置的合成图；只想先检查合成效果时点“①”。</small><details id="scHarmPromptBox"><summary>融合重绘提示词（可编辑）</summary><textarea id="scHarmPrompt" rows="5"></textarea><p><button id="scHarmReset" type="button">恢复默认</button></p></details><p id="scStatus" role="status"></p><p id="scError" class="warn" role="alert"></p><div id="scHarmGrid" class="grid"></div>
+<div id="scResults" class="grid"></div></section>
+<footer>Local only. 原图不会被修改。</footer>
+</main><script src="/performer-studio.js"></script></body></html>

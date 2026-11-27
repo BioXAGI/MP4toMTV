@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>长篇串联 · Video Studio</title><link rel="stylesheet" href="/frame-tools.css"><style>
+select,input,textarea{max-width:100%;box-sizing:border-box}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row label{flex:1;min-width:170px}small{display:block;color:#a8b4c4}button{margin:5px}
+#error{color:#ffb8b8}.ok{color:#a9dfbf}.warn{color:#ffd28a}video{width:100%;max-width:960px;background:#000}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:10px;max-height:520px;overflow:auto}
+.src{border:1px solid #394353;border-radius:10px;padding:6px;background:#151c24;cursor:pointer;text-align:left;margin:0}.src img{width:100%;height:110px;object-fit:cover;border-radius:6px;background:#0d1117;display:block}
+.src .t{font-size:13px;color:#e3ecf2;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.src small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.src.added{outline:2px solid #6cc28a}
+#order .it{display:flex;gap:8px;align-items:center;border-bottom:1px solid #263040;padding:6px 0}#order .it img{width:96px;height:54px;object-fit:cover;border-radius:4px}#order .it input{flex:1}#order .it .n{width:28px;text-align:right;color:#a8b4c4}
+#order .it button{margin:0 2px;padding:4px 8px}pre{white-space:pre-wrap}
+</style></head><body><!--STUDIO_NAV--><main>
+<header><div><div class="eyebrow">MP4MTV / LOCAL STUDIO</div><h1>长篇串联</h1><p>把两个或更多已完成的 MV 按顺序串成一个长篇 MV：统一画幅、帧率和音频，可选淡入淡出转场，并自动生成 YouTube 章节时间。原视频不会被修改。</p></div></header>
+
+<section class="card"><h2>1 · 选择 MV（点击加入）</h2>
+<div class="row"><label>搜索<input id="q" placeholder="歌名或文件夹"></label><label>只看<select id="kind"><option value="">全部</option><option value="master">各工作台成片（master）</option><option value="lyrics">带歌词成片（-with-lyrics）</option><option value="long">已串联的长篇</option></select></label></div>
+<div id="sources" class="grid"></div></section>
+
+<section class="card"><h2>2 · 顺序（<span id="count">0</span> 个 · 约 <span id="total">0:00</span>）</h2>
+<div id="order"></div><small>章节标题可直接修改，会写进 chapters.txt。</small></section>
+
+<section class="card"><h2>3 · 输出</h2>
+<div class="row"><label>标题<input id="title" placeholder="例如：国风古筝合集 Vol.1"></label>
+<label>画幅<select id="size"><option value="1920x1080">1920 × 1080</option><option value="1280x720">1280 × 720</option></select></label>
+<label>帧率<select id="fps"><option>24</option><option>25</option><option selected>30</option></select></label>
+<label>转场<select id="transition"><option value="fade">淡入淡出（画面＋声音）</option><option value="fadeblack">经黑场</option><option value="none">直接切换（最快，不重新压缩拼接）</option></select></label>
+<label>转场时长（秒）<input id="tsec" type="number" min="0.2" max="3" step="0.1" value="1"></label></div>
+<p><button id="start">开始串联</button><button id="cancel" hidden>取消</button></p>
+<p id="status" role="status"></p><progress id="progress" max="1" value="0" hidden></progress><p id="error" role="alert"></p>
+<video id="result" controls hidden></video><pre id="chapters" hidden></pre>
+<label>历史<select id="history"></select></label><button id="refresh">刷新</button>
+<small>成品保存在 finished/长篇串联/标题-时间/long-mv.mp4，同目录有 chapters.txt（YouTube 章节）和 production.json。</small></section>
+<footer>Local only.</footer>
+</main><script src="/mv-stitch.js"></script></body></html>

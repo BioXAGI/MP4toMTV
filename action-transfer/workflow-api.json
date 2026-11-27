@@ -1,0 +1,172 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "codex_h3_octobones_dance_skirt_v1_appearance.png"
+    }
+  },
+  "5": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "codex_h3_realvideo40367_v1_motion.mp4"
+    }
+  },
+  "6": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "5",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "prompt": "One clearly adult woman dances in a continuous static-camera landscape medium shot on a clean uniform bright green chroma-key background. Use <Picture 1> only for the adult target woman's identity, facial features, natural individual facial proportions and asymmetry, black hair bun, and the same modest covered red and gold sleeveless dance costume: opaque fitted bodice covering chest and abdomen, flowing red skirt with gold embroidered hem, soft pleats and opaque fitted red safety shorts underneath. The picture pose and full-body framing are not the motion or framing target. Use <Video 1> for the visible body movement, timing, head orientation, gaze direction, blinking, and facial-expression timing, including mouth and jaw movement. Reproduce its visible armwork, bent elbows and wrists, upper-body weight shifts and turns at the same timing. Let the target face perform the source expressions naturally, without exaggerating them or adding a smile, upward head tilt or camera-facing gaze not present in the source. Preserve the target facial identity and features while transferring the performance. Match the source medium-shot upper-body framing and subject scale consistently throughout; legs and feet remain outside the frame as in the source. Keep the camera static without zoom or reframing. Maintain the same adult target woman and covered outfit throughout. Do not copy the source dancer's identity, facial features, hair, clothes, vehicle, garage, lighting or background. No extra actor, cuts or text. Silent dance rehearsal.",
+      "width": 512,
+      "height": 288,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "4",
+        0
+      ],
+      "ref_videos.ref_video_0": [
+        "6",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "conditioning": [
+        "9",
+        0
+      ]
+    }
+  },
+  "11": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "12": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "res_multistep"
+    }
+  },
+  "13": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "scheduler": "beta",
+      "steps": 20,
+      "denoise": 1.0
+    }
+  },
+  "14": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "11",
+        0
+      ],
+      "guider": [
+        "10",
+        0
+      ],
+      "sampler": [
+        "12",
+        0
+      ],
+      "sigmas": [
+        "13",
+        0
+      ],
+      "latent_image": [
+        "9",
+        1
+      ]
+    }
+  },
+  "15": {
+    "class_type": "VAEDecodeTiled",
+    "inputs": {
+      "samples": [
+        "14",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "tile_size": 256,
+      "overlap": 64,
+      "temporal_size": 68,
+      "temporal_overlap": 20
+    }
+  },
+  "16": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "15",
+        0
+      ],
+      "fps": 24.0
+    }
+  },
+  "17": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "16",
+        0
+      ],
+      "filename_prefix": "video/codex_h3_realvideo40367_v1",
+      "format": "mp4",
+      "format.codec": "h264",
+      "format.codec.encoding": "auto"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>候选图 · Video Studio</title><link rel="stylesheet" href="/frame-tools.css"><style>
+.shot{border:1px solid #394353;border-radius:10px;padding:10px;margin:14px 0;background:#151c24}.shot h3{margin:0 0 8px}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.cand{position:relative;border:3px solid transparent;border-radius:8px;cursor:pointer;background:#0d1117}.cand img{width:100%;display:block;border-radius:5px}
+.cand .lab{position:absolute;top:6px;left:8px;background:#000a;color:#ffe08a;padding:1px 8px;border-radius:10px;font-weight:700}
+.cand.sel{border-color:#47d18c}.cand.sel .lab{background:#287f62;color:#fff}.cand:hover{border-color:#6b7c93}
+#hover{position:fixed;right:16px;top:16px;width:min(62vw,1200px);pointer-events:none;display:none;z-index:8;border:3px solid #47d18c;border-radius:8px;box-shadow:0 8px 40px #000c;background:#000}#hover img{width:100%;display:block;border-radius:5px}#hover span{position:absolute;top:8px;left:10px;background:#000b;color:#ffe08a;padding:2px 10px;border-radius:10px;font-weight:700}
+#big{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:9}#big img{max-width:96vw;max-height:94vh}
+.ok{color:#a9dfbf}#error{color:#ffb8b8}small{color:#a8b4c4}
+</style></head><body><!--STUDIO_NAV--><main><header><p>MP4MTV / REVIEW</p><h1>候选图</h1><p>每个镜头的“当前图”与候选图并排；鼠标悬停即放大预览；点击一张即选中（替换该镜头首帧，视频会按新图重新生成）。双击全屏查看。</p></header>
+<section><label>候选集<select id="set"></select></label> <button id="reload" type="button">刷新</button> <span id="status" class="ok"></span><pre id="error"></pre>
+<small>选择只改动已暂停的制作；全部选好后告诉 Claude 继续生产（或在 一键 MTV 里“继续已保存任务”）。</small><div id="shots"></div></section>
+<div id="hover"><img alt=""><span></span></div><div id="big"><img alt=""></div></main><script src="/candidates.js"></script></body></html>

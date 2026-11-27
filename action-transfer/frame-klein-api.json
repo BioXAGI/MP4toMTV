@@ -1,0 +1,272 @@
+{
+  "102": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "103": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "105",
+        0
+      ],
+      "guider": [
+        "114",
+        0
+      ],
+      "sampler": [
+        "102",
+        0
+      ],
+      "sigmas": [
+        "115",
+        0
+      ],
+      "latent_image": [
+        "109",
+        0
+      ]
+    }
+  },
+  "104": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "103",
+        0
+      ],
+      "vae": [
+        "107",
+        0
+      ]
+    }
+  },
+  "105": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "106": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "flux-2-klein-base-4b-fp8.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "107": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "full_encoder_small_decoder.safetensors"
+    }
+  },
+  "108": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "110",
+        0
+      ]
+    }
+  },
+  "109": {
+    "class_type": "EmptyFlux2LatentImage",
+    "inputs": {
+      "width": [
+        "108",
+        0
+      ],
+      "height": [
+        "108",
+        1
+      ],
+      "batch_size": 1
+    }
+  },
+  "110": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "201",
+        0
+      ]
+    }
+  },
+  "85": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "202",
+        0
+      ]
+    }
+  },
+  "111": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "flux2",
+      "device": "default"
+    }
+  },
+  "113": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": [
+        "111",
+        0
+      ]
+    }
+  },
+  "87": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "",
+      "clip": [
+        "111",
+        0
+      ]
+    }
+  },
+  "114": {
+    "class_type": "CFGGuider",
+    "inputs": {
+      "cfg": 5,
+      "model": [
+        "106",
+        0
+      ],
+      "positive": [
+        "130",
+        0
+      ],
+      "negative": [
+        "128",
+        0
+      ]
+    }
+  },
+  "115": {
+    "class_type": "Flux2Scheduler",
+    "inputs": {
+      "steps": 20,
+      "width": [
+        "108",
+        0
+      ],
+      "height": [
+        "108",
+        1
+      ]
+    }
+  },
+  "125": {
+    "class_type": "ReferenceLatent",
+    "inputs": {
+      "conditioning": [
+        "87",
+        0
+      ],
+      "latent": [
+        "126",
+        0
+      ]
+    }
+  },
+  "126": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "110",
+        0
+      ],
+      "vae": [
+        "107",
+        0
+      ]
+    }
+  },
+  "127": {
+    "class_type": "ReferenceLatent",
+    "inputs": {
+      "conditioning": [
+        "113",
+        0
+      ],
+      "latent": [
+        "126",
+        0
+      ]
+    }
+  },
+  "128": {
+    "class_type": "ReferenceLatent",
+    "inputs": {
+      "conditioning": [
+        "125",
+        0
+      ],
+      "latent": [
+        "129",
+        0
+      ]
+    }
+  },
+  "129": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "85",
+        0
+      ],
+      "vae": [
+        "107",
+        0
+      ]
+    }
+  },
+  "130": {
+    "class_type": "ReferenceLatent",
+    "inputs": {
+      "conditioning": [
+        "127",
+        0
+      ],
+      "latent": [
+        "129",
+        0
+      ]
+    }
+  },
+  "201": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference-1.png"
+    }
+  },
+  "202": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "reference-2.png"
+    }
+  },
+  "17": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "104",
+        0
+      ],
+      "filename_prefix": "frame_studio/action_transfer_template"
+    }
+  }
+}

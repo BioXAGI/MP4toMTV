@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YouTube 发布 · Video Studio</title><link rel="stylesheet" href="/frame-tools.css"><style>
+select,input,textarea{max-width:100%;box-sizing:border-box}textarea{width:100%;min-height:200px}input[type=text]{width:100%}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row label{flex:1;min-width:180px}small{display:block;color:#a8b4c4}button{margin:5px}
+#error{color:#ffb8b8;white-space:pre-wrap}.ok{color:#a9dfbf}.warn{color:#ffd28a}video{width:100%;max-width:720px;background:#000}#thumbPreview{max-width:480px;width:100%;border-radius:8px;background:#0d1117}
+#covers{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}#covers img{height:72px;border:2px solid #394353;border-radius:6px;cursor:pointer}#covers img.sel{border-color:#a9dfbf}
+progress{width:100%;max-width:720px;height:14px}.confirm{border:1px solid #6b5a2e;background:#29251f;border-radius:8px;padding:10px;margin:10px 0}
+</style></head><body><!--STUDIO_NAV--><main><header><p>MP4MTV / PUBLISH</p><h1>YouTube 发布</h1><p>选择成片 → 填写标题、描述、封面 → 确认后上传。默认“私享”，上传后可在 YouTube Studio 检查再公开。</p></header>
+<section><h2>1 · 连接</h2><p id="conn">检查中…</p><button id="connect" type="button">连接 / 重新连接 YouTube</button><p id="authLink"></p>
+<small>授权在 Google 自己的页面完成（你本人登录并同意），Studio 不接触密码。授权凭证只保存在本机 work/youtube-token.json，与旧版发布页共用。</small></section>
+<section><h2>2 · 选择成片</h2><div class="row"><label>歌曲 / 成片<select id="video"><option value="">选择成片</option></select></label><label><input type="checkbox" id="recOnly" checked> 每首歌只显示推荐版本（★ 最佳成片）</label><button id="reload" type="button">刷新列表</button></div><small>推荐顺序：SeedVR2 1080p 全幅（+片头）→ SeedVR2 1080p → 1080p + 片头 → 1080p → 原生 1280×736。取消勾选可看到 finished/ 下全部 MP4（含旧版本与测试片段）。</small>
+<label for="videoUrl">粘贴翻唱视频地址或本地 MP4 路径</label><div class="row"><input type="text" id="videoUrl" placeholder="http://127.0.0.1:8796/output?id=… 或 D:\SongCover\cover-mtv\…"><button type="button" id="useVideoUrl">使用此视频</button></div><small>支持本机翻唱视频输出链接或 finished / D:\SongCover\cover-mtv 中的 MP4。不会自动上传。</small><video id="preview" controls hidden></video><p id="info"></p><p id="dup" class="warn"></p></section>
+<section><h2>3 · 信息</h2><label>标题（≤100）<input id="title" type="text" maxlength="100"></label>
+<label>描述（≤5000，频道信息自动附在末尾）<textarea id="description" maxlength="5000"></textarea></label>
+<div class="row"><label>标签（逗号分隔）<input id="tags" type="text"></label><label>播放列表（可留空；不存在会新建为私享列表）<input id="playlist" type="text"></label>
+<label>公开范围<select id="privacy"><option value="private">私享 private（推荐先私享检查）</option><option value="unlisted">不公开 unlisted（有链接可看）</option><option value="public">公开 public</option></select></label></div>
+<h3>封面</h3><div class="row"><label>来源<select id="thumbKind"><option value="image">歌曲文件夹里的图片</option><option value="frame">成片中的一帧</option><option value="none">不设封面（用 YouTube 自动截图）</option></select></label><label>截帧时间（秒）<input id="thumbTime" type="number" min="0" step="0.5" value="10"></label></div>
+<div id="covers"></div><img id="thumbPreview" alt="封面预览" hidden><small>封面统一转为 1280×720 JPEG（≤2 MB）。频道需已开通自定义缩略图，否则视频仍会上传成功，只是封面不生效。</small></section>
+<section><h2>4 · 上传</h2><div class="confirm"><label><input type="checkbox" id="confirm"> 我确认把这个视频上传到我的 YouTube 频道（按上面选择的公开范围）。</label><label><input type="checkbox" id="allowDup"> 允许重复上传（同一文件已上传过时）</label></div>
+<button id="upload" type="button" style="background:#b3261e;font-size:18px;padding:14px 22px">上传到 YouTube</button>
+<p id="status" role="status"></p><progress id="bar" max="100" value="0" hidden></progress><p id="result"></p><pre id="error" role="alert"></pre>
+<label>上传记录<select id="history"><option value="">—</option></select></label></section>
+</main><script src="/youtube.js"></script></body></html>

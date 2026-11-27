@@ -1,0 +1,37 @@
+{
+  "start": "Using the reference image, preserve Guan Yu’s exact face, beard, green robe, ornate armor, and rigid crescent blade.\n\nPlace him floating in zero gravity beside the entrance of a dystopian futuristic Chinese house inside an orbital habitat. The house has corroded metal walls, exposed cables, damaged illuminated panels, and a recognizable Chinese roofline and lattice window.\n\nA large framed Chinese ink painting hangs beside the entrance. The painting depicts one ancient Chinese soldier carrying a spear, entirely contained within its flat painted surface.\n\nGuan Yu occupies the left side of the frame and looks toward the painting on the right. Both boots are clear of the floor. Floating robe panels and small suspended debris show weightlessness.\n\nMedium-wide cinematic composition, clear face, cold blue light with warm bronze accents, photorealistic, 16:9, no white fog, no text.",
+  "end": "Edit this image into the ending frame of the same shot. Preserve the exact camera angle, framing, architecture, lighting, Guan Yu’s identity, clothing, and weapon design.\n\nChange the painting: the ancient soldier is now halfway out of its surface. His head, torso, arms, and iron-tipped spear have become physical and project into the room; his lower body remains inside the ink landscape. Small black ink fragments float around the boundary.\n\nThe soldier wears worn ancient Chinese lamellar armor and a traditional iron helmet. His spear points toward Guan Yu.\n\nGuan Yu turns slightly toward him and raises the rigid shaft of his crescent blade into a defensive position. He remains floating in zero gravity.\n\nKeep the soldier’s painted and physical portions connected as one body. Preserve all surrounding objects and their positions. Clear faces, coherent hands, straight weapon shafts, no extra people, no white fog, 16:9.",
+  "requested_end": "Make a major, clearly visible change, The soldier become live from the picture entire head, shoulders, both arms, chest and abdomen are now fully three-dimensional and project well outside the canvas, forward and left toward Guan Yu.",
+  "tested_start": {
+    "diagnostic_job": "74c7fdccea5747c6b12e15f210a558b0",
+    "startPrompt": "Using the reference 1 image, preserve Guan Yu’s exact face, beard, green robe, ornate armor, and rigid crescent blade.\n\nPlace him floating in zero gravity beside the entrance of a dystopian futuristic Chinese house inside an orbital habitat. The house has corroded metal walls, exposed cables, damaged illuminated panels, and a recognizable Chinese roofline and lattice window.\n\nA large framed Chinese ink painting hangs beside the entrance. Using reference 2 for the painting depicts one ancient Chinese women, entirely contained within its flat painted surface.\n\nGuan Yu occupies the left side of the frame and looks toward the painting on the right. Both boots are clear of the floor. Floating robe panels and small suspended debris show weightlessness.\n\nMedium-wide cinematic composition, clear face, cold blue light with warm bronze accents, photorealistic, 16:9, no white fog, no text.\n\nReference assignment: <image1> supplies only Guan Yu. <image2> supplies the identity, face, hairstyle and clothing of the single woman INSIDE the painting on the right. That painted woman must visibly match the woman in <image2>: her face, two long dark braids, turquoise earrings, red sleeveless top, red patterned waist sash and long white tiered skirt. Render those same recognizable traits as a colored Chinese ink painting, fully flat and entirely inside the frame. Do not substitute a generic historical woman in a robe. Keep Guan Yu and the requested scene as described above; no emergence or action from the painting.",
+    "startNegative": "",
+    "resolution": "1024x576",
+    "steps": "25",
+    "cfg": "1.0",
+    "seed": "42",
+    "refs": [
+      {
+        "id": "b393cd8250424a5e8ea3596c33652b30",
+        "kind": "asset",
+        "name": "Guan Yu in a Broken Orbital Palace.png",
+        "sha256": "d771d2fc295696680f297d54ffbd2dd02c6f90bda89bb9af349609334e4723df",
+        "original": "original.png",
+        "width": 1672,
+        "height": 941,
+        "preview": "preview.png"
+      },
+      {
+        "id": "baeeb3a6c4094c6894dd7a51f141bdf6",
+        "kind": "asset",
+        "name": "thetravelphotographer_a_woman_is_standing_against_a_dark_plai_415b79db-7b24-4a51-bb46-f5b91a68855c_0.png",
+        "sha256": "cd8b2488492f5a45a849f33f29878d66560a834da458ec721ef2de0aef931a9c",
+        "original": "original.png",
+        "width": 2448,
+        "height": 1984,
+        "preview": "preview.png"
+      },
+      null
+    ]
+  }
+}
